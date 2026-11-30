@@ -17,7 +17,10 @@ const sf::Color C_ORIGINAL(sf::Color(255, 255, 255, 255));
 int main()
 {
     // Base Window
-    sf::RenderWindow window(sf::VideoMode(SCREEN_SIZE), "Main", sf::Style::Titlebar | sf::Style::Close);
+    sf::RenderWindow window(sf::VideoMode(SCREEN_SIZE), "Main", sf::Style::None | sf::Style::Titlebar);
+    sf::RenderWindow toolbox(sf::VideoMode({ 256, 256 }) ,"", sf::Style::None | sf::Style::Titlebar);
+    toolbox.setPosition( window.getPosition() + sf::Vector2i({ 768,0 }) );
+
     int map_arr[ROWS][COLS];
     // Loads the Map Tile Set from MapData.txt
     tilemap_load(map_arr);
@@ -28,10 +31,6 @@ int main()
     texture_init(textures);
     // Base tile
     sf::Sprite tile(textures[0]);
-   
-    
-
-
 
     sf::RectangleShape mouse(sf::Vector2f(10.0, 10.0));
 
@@ -41,56 +40,18 @@ int main()
     start_button.b_collisionbox_.setFillColor(sf::Color(0, 0, 0, 0));
 
 
-    sf::Texture timer_off("Assets/HUD_TIMER_0.png");
-    sf::Texture timer_on("Assets/HUD_TIMER_1.png");
-
-    Engine::Button timer(timer_off, window);
-    sf::Font timer_font;
-    if (!timer_font.openFromFile("Assets/comicbd.ttf")) {
-        std::cerr << "Error Loading Font\n";
-        return -1;
-    }
-
-    // Timer Text
-    sf::Text timer_text(timer_font);
-    timer.b_sprite_.setPosition( {(float)(window.getSize().x - 200), 245 } );
-    timer_text.setString("0:0");
-    timer_text.setPosition({ (float)(timer.b_sprite_.getPosition().x - 10.0), (float)(timer.b_sprite_.getPosition().y - 20.0)} );
-    // Timer Button
-    timer.b_collisionbox_.setSize({ 145.0f, 40.0f });
-    timer.b_collisionbox_.setPosition({ (float)( timer.b_sprite_.getPosition().x + 30) , (float)(timer.b_sprite_.getPosition().y - 245.0) });
-    // 1800 seconds = 30 minutes
-    sf::Time timer_initial_time = sf::seconds(1800.0f);
-    sf::Clock* timer_countdown = nullptr;
-    bool timer_state = false;
-
-    sf::SoundBuffer buffer;
-    if (!buffer.loadFromFile("Assets/timer_end.wav")) {
-        return -1;
-    }
-    sf::Sound timer_endsound(buffer);
-
-    // Settings Button
-    sf::Texture settings_texture("Assets/button_01.png");
-    sf::Sprite settings_button(settings_texture);
-
-    settings_button.scale({ 4.0f, 4.0f });
-    settings_button.setOrigin({ settings_texture.getSize().y / 2.0f, settings_texture.getSize().y / 2.0f });
-    //settings_button.setPosition({start_button.getPosition().x, start_button.getPosition().y + 72.0f});
-    
-    // Bounding Box
-
-    sf::FloatRect settings_bounds(
-        sf::Vector2f(settings_button.getPosition().x - 184.0f, settings_button.getPosition().y - 32.0f),
-        sf::Vector2f(364.0f, 64.0f)
-    );
-
-    sf::RectangleShape settings_bound_box(settings_bounds.size);
-    settings_bound_box.setOrigin({ settings_bound_box.getPosition().x / 2.0f, settings_bound_box.getPosition().y / 2.0f});
-    settings_bound_box.setPosition(settings_bounds.position);
-    settings_bound_box.setFillColor(sf::Color::Red);
-
+    Engine::Button settings_button("Assets/button_01.png", window);
+    settings_button.b_sprite_.move({ 0, 60.0f });
+    settings_button.b_collisionbox_.move({ 0, 60.0f });
+    settings_button.b_collisionbox_.setFillColor(sf::Color(0, 0, 0, 0));
     mouse.setFillColor(sf::Color::Red);
+    // add a move function that moves both collision box and sprite
+
+    Engine::Button quit_button("Assets/button_01.png", window);
+    quit_button.b_sprite_.move({ 0, 120.0f });
+    quit_button.b_collisionbox_.move({ 0, 120.0f });
+    quit_button.b_collisionbox_.setFillColor(sf::Color(0, 0, 0, 0));
+
 
     mouse.setOrigin(sf::Vector2f(mouse.getSize().x / 2.0, mouse.getSize().y / 2.0));
 
@@ -132,23 +93,7 @@ int main()
 
             // This is used for one time click, not runtime
             if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
-                if (mousePressed->button == sf::Mouse::Button::Left) {
-                    if (timer.b_collisionbox_.getGlobalBounds().contains({mouse_pos_x, mouse_pos_y})) {
-                   std::cout << "Timer Clicked" << std::endl;
-                   if (timer_state == false) {
-                       timer.b_sprite_.setTexture(timer_on);
-                       timer_state = true;
-                       // Point to a new clock on the heap
-                       timer_countdown = new sf::Clock;
-                   }
-                   else {
-                       timer.b_sprite_.setTexture(timer_off);
-                       timer_countdown = nullptr;
-                       timer_state = false;
-                   }
 
-                    }
-                }
             }
        }
         
@@ -170,31 +115,33 @@ int main()
                 start_button.b_sprite_.setColor(C_ORIGINAL);
             }
 
-            // Settigns Button
-            if (settings_bound_box.getGlobalBounds().contains({mouse_pos_x,mouse_pos_y })) {
+            // Settings Button
+            if (settings_button.b_collisionbox_.getGlobalBounds().contains({mouse_pos_x,mouse_pos_y })) {
                 // Slight transparent effect
-                settings_button.setColor(C_SELECTED);
+                settings_button.b_sprite_.setColor(C_SELECTED);
 
                 if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
-                 
+                    cout << "Opening Settings!" << endl;
                 }
             }
             else {
                 // Original transparency
-                settings_button.setColor(C_ORIGINAL);
+               settings_button.b_sprite_.setColor(C_ORIGINAL);
             }
 
-            if (timer_countdown != nullptr) {
-                std::string t_text = std::to_string((int)timer_countdown->getElapsedTime().asSeconds());
-                timer_text.setString(t_text);
-                if (timer_state == true && timer_countdown->getElapsedTime().asSeconds() >= 3600.0f) {
-                    std::cout << "30 Minutes Is Up" << std::endl;
-                    timer_endsound.play();
-                    timer_countdown = nullptr;
-                    timer.b_sprite_.setTexture(timer_off);
-                    timer_state = false;
-                }
+            // Quit
+            if (quit_button.b_collisionbox_.getGlobalBounds().contains({ mouse_pos_x,mouse_pos_y })) {
+                // Slight transparent effect
+                quit_button.b_sprite_.setColor(C_SELECTED);
 
+                if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
+                    cout << "Quitting!" << endl;
+                    window.close();
+                }
+            }
+            else {
+                // Original transparency
+                settings_button.b_sprite_.setColor(C_ORIGINAL);
             }
 
 
@@ -203,14 +150,20 @@ int main()
             window.draw(start_button.b_collisionbox_);
             window.draw(start_button.b_sprite_);
 
-            window.draw(settings_bound_box);
-            window.draw(settings_button);
+            //window.draw(settings_bound_box);
+            window.draw(settings_button.b_collisionbox_);
+            window.draw(settings_button.b_sprite_);
 
-            window.draw(timer.b_sprite_);
-            //window.draw(timer.b_collisionbox_);
-            window.draw(timer_text);
+            window.draw(quit_button.b_collisionbox_);
+            window.draw(quit_button.b_sprite_);
+
             window.display();
 
+            if (toolbox.isOpen()) {
+            toolbox.clear();
+
+            toolbox.display();
+            }
             continue;
         }
         
@@ -226,5 +179,6 @@ int main()
         tile_main(tile, map_arr, textures, window);
         window.draw(mouse);
         window.display();
+
     }
 }
