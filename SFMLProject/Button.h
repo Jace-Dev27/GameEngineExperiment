@@ -16,9 +16,9 @@ private:
 	void ButtonInit(sf::RenderWindow &window);
 	// Appearance Members
 	sf::Texture b_texture_;
+// Variables
 public:
 	sf::Sprite b_sprite_;
-
 private:
 	unsigned int b_sizex_;
 	unsigned int b_sizey_;

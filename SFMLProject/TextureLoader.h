@@ -12,4 +12,5 @@ void texture_init(std::vector<sf::Texture> &textures);
 void populate_json();
 
 // Initializes the json file stack variable
+// from a specified json file
 void init_json();
