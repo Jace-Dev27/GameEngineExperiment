@@ -6,9 +6,11 @@
 #include "TileManager.h"
 #include "TextureLoader.h"
 #include "Constants.hpp"
+#include "TileMapEditorUI.h"
 
 using std::cout;
 using std::endl;
+
 
 int main()
 {
@@ -24,8 +26,8 @@ int main()
 
 	int map_arr[ROWS][COLS];
 	// Loads the Map Tile Set from MapData.txt
-	tilemap_load(map_arr);
-	tilemap_init(map_arr, window);
+	Engine::tilemap_load(map_arr);
+	Engine::tilemap_init(map_arr, window);
 	sf::View player_view({0,0}, {256, 256});
 
 
@@ -58,7 +60,16 @@ int main()
 
 	// start off in menu
 	bool menu_state = true;
+	bool gameplay_state = false;
+	bool develop_state = false;
 
+
+
+
+
+
+	// Developer Mode
+	Engine::TileMapEditorUI tilemap_editor("Assets/ToolboxUI.png", textures, window);
 
 	clock.start();
 
@@ -76,6 +87,8 @@ int main()
 					if (!menu_state) {
 						cout << "Opening Menu!" << endl;
 						menu_state = true;
+						gameplay_state = false;
+						develop_state = false;
 					}
 					break;
 				case sf::Keyboard::Key::W:
@@ -103,8 +116,7 @@ int main()
 
 				if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
 					menu_state = false;
-					window.clear();
-					// Need To free up memory, menu screen is gone
+					gameplay_state = true;
 					continue;
 				}
 			}
@@ -119,7 +131,11 @@ int main()
 				settings_button.b_sprite_.setColor(C_SELECTED);
 
 				if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
-					cout << "Opening Settings!" << endl;
+					menu_state = false;
+					gameplay_state = false;
+					develop_state = true;
+					cout << "Opening Developer Mode!" << endl;
+					continue;
 				}
 			}
 			else {
@@ -159,16 +175,25 @@ int main()
 			continue;
 		}
 
-		delta_time = clock.restart();
-		float dt = delta_time.asSeconds();
-		window.clear();
-		// Main Tile Map Function
-		// Draws Entire Map
-		tile_main(tile, map_arr, textures, window);
-		window.draw(player_obj.p_sprite_);
-		player_view.setCenter(player_obj.p_sprite_.getPosition());
-		window.setView(player_view);
-		window.display();
+		if (gameplay_state) {
+			delta_time = clock.restart();
+			float dt = delta_time.asSeconds();
 
+			player_view.setCenter(player_obj.p_sprite_.getPosition());
+			window.setView(player_view);
+
+			window.clear();
+			Engine::tile_main(tile, map_arr, textures, window);
+			window.draw(player_obj.p_sprite_);
+			window.display();
+			continue;
+		}
+		if (develop_state) {
+			window.clear();
+			Engine::tile_main(tile, map_arr, textures, window);
+			tilemap_editor.TileMapEditorUI_main(window);
+			window.display();
+			continue;
+		}
 	}
 }

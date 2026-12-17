@@ -7,8 +7,11 @@ const float TILE_SIZE = 128.0f;
 int screen_tile_width = 0;
 int screen_tile_height = 0;
 
+namespace Engine {
 
-void tile_main(sf::Sprite tile, int (&map_arr)[ROWS][COLS], std::vector<sf::Texture> textures, sf::RenderWindow &window) {
+
+
+void tile_main(sf::Sprite tile, int (&map_arr)[ROWS][COLS], std::vector<sf::Texture> textures,sf::RenderWindow &window) {
 	for (int i = 0; i < ROWS; i++) {
 		for (int j = 0; j < COLS; j++) {
 			int text_id = map_arr[i][j];
@@ -47,6 +50,7 @@ void tilemap_save() {
 	std::ofstream map_outputFile("Assets/TileMap/MapData.txt");
 }
 
+}
 
 
 

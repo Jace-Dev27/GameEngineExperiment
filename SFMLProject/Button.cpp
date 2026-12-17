@@ -27,7 +27,7 @@ namespace Engine {
 	}
 	void Button::ButtonInit(sf::RenderWindow &window) {
 		b_sprite_.scale({ 4.0f, 4.0f });
-		b_sprite_.setOrigin({ b_sizex_ / 2.0f , b_sizey_ / 2.0f });
+		b_sprite_.setOrigin({b_sprite_.getLocalBounds().getCenter()});
 		b_sprite_.setPosition({ window.getSize().x / 2.0f, window.getSize().y / 3.0f });
 
 		b_bounds_ = sf::FloatRect(
@@ -40,8 +40,5 @@ namespace Engine {
 		b_collisionbox_.setFillColor(sf::Color::Red);
 
 	}
-
-
-
 
 }

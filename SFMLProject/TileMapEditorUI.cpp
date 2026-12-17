@@ -1,0 +1,69 @@
+#include "TileMapEditorUI.h"
+#include <iostream>
+namespace Engine {
+
+	TileMapEditorUI::TileMapEditorUI(const char* file_path, std::vector<sf::Texture>& texture_pallet, sf::RenderWindow& window) :
+		ui_texture_(file_path),
+		ui_sizex_(ui_texture_.getSize().x),
+		ui_sizey_(ui_texture_.getSize().y),
+		b_one_(texture_pallet[0], window),
+		b_two_(texture_pallet[1], window),
+		b_three_(texture_pallet[2], window),
+		b_four_(texture_pallet[0], window),
+		ui_sprite_(ui_texture_)
+	{
+		TileMapEditorUI_init(window, texture_pallet);
+	}
+
+	TileMapEditorUI::~TileMapEditorUI() {
+
+	}
+
+
+	void TileMapEditorUI::TileMapEditorUI_init(sf::RenderWindow& window, std::vector<sf::Texture>& texture_pallet) {
+		// initalizes the appearance of the tile pallet access UI
+
+
+
+		ui_sprite_.setScale({ 2.0f, 2.0f });
+		ui_sprite_.setOrigin(ui_sprite_.getLocalBounds().getCenter());
+		ui_sprite_.setPosition({ SCREEN_WIDTH - 59.0f, SCREEN_HEIGHT / 2.0 });
+
+		b_one_.b_sprite_.scale({ 0.22f, 0.22f });
+		b_one_.b_sprite_.setPosition(ui_sprite_.getPosition());
+		b_one_.b_sprite_.move({ 0.0f, -182.0f });
+		b_one_.b_collisionbox_.setSize(b_one_.b_sprite_.getGlobalBounds().size);
+		b_one_.b_collisionbox_.setPosition(b_one_.b_sprite_.getGlobalBounds().position);
+
+		b_two_.b_sprite_.scale({ 0.22f, 0.22f });
+		b_two_.b_sprite_.setPosition(ui_sprite_.getPosition());
+		b_two_.b_sprite_.move({ 0.0f, -60.0f });
+		b_two_.b_collisionbox_.setSize(b_two_.b_sprite_.getGlobalBounds().size);
+		b_two_.b_collisionbox_.setPosition(b_two_.b_sprite_.getGlobalBounds().position);
+
+		b_three_.b_sprite_.scale({ 0.22f, 0.22f });
+		b_three_.b_sprite_.setPosition(ui_sprite_.getPosition());
+		b_three_.b_sprite_.move({ 0.0f, 62.0f });
+		b_three_.b_collisionbox_.setSize(b_three_.b_sprite_.getGlobalBounds().size);
+		b_three_.b_collisionbox_.setPosition(b_three_.b_sprite_.getGlobalBounds().position);
+
+		b_four_.b_sprite_.scale({ 0.22f, 0.22f });
+		b_four_.b_sprite_.setPosition(ui_sprite_.getPosition());
+		b_four_.b_sprite_.move({ 0.0f, 184.0f });
+		b_four_.b_collisionbox_.setSize(b_four_.b_sprite_.getGlobalBounds().size);
+		b_four_.b_collisionbox_.setPosition(b_four_.b_sprite_.getGlobalBounds().position);
+
+
+
+	}
+
+	void TileMapEditorUI::TileMapEditorUI_main(sf::RenderWindow &window) {
+		window.draw(ui_sprite_);
+		window.draw(b_one_.b_sprite_);
+		//window.draw(b_one_.b_collisionbox_);
+		window.draw(b_two_.b_sprite_);
+		window.draw(b_three_.b_sprite_);
+		window.draw(b_four_.b_sprite_);
+
+	}
+}

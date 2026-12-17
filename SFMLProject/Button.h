@@ -2,8 +2,7 @@
 #include <SFML/Graphics.hpp>
 namespace Engine {
 
-class Button
-{
+class Button {
 public:
 	// file to texture constructor
 	Button(const char* file_path, sf::RenderWindow &window);

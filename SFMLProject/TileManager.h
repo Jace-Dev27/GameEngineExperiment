@@ -4,6 +4,10 @@
 constexpr int ROWS = 10;
 constexpr int COLS = 10;
 
+namespace Engine {
+
+
+// Draws the entire map
 void tile_main(sf::Sprite tile, int(&map_arr)[ROWS][COLS], std::vector<sf::Texture> textures, sf::RenderWindow& window);
 
 void tilemap_init(int(&map_arr)[ROWS][COLS], sf::Window &window);
@@ -13,4 +17,5 @@ void tilemap_load(int (&map_arr)[ROWS][COLS]);
 
 // Stores the data id, map tile location data to a file
 void tilemap_save();
+}
 
