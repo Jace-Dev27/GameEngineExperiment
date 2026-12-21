@@ -4,6 +4,7 @@
 #include <SFML/Audio.hpp>
 const int SCREEN_WIDTH = 768;
 const int SCREEN_HEIGHT = 512;
+const float TILE_SIZE = 128.0f;
 const sf::Vector2u SCREEN_SIZE(SCREEN_WIDTH, SCREEN_HEIGHT);
 const float PLAYER_SPEED = 500.0f;
 const float GRAVITY = 10.0f;

@@ -6,11 +6,12 @@ namespace Engine {
 		ui_texture_(file_path),
 		ui_sizex_(ui_texture_.getSize().x),
 		ui_sizey_(ui_texture_.getSize().y),
+		ui_sprite_(ui_texture_),
 		b_one_(texture_pallet[0], window),
 		b_two_(texture_pallet[1], window),
 		b_three_(texture_pallet[2], window),
 		b_four_(texture_pallet[0], window),
-		ui_sprite_(ui_texture_)
+		current_status_(BrushStatus::None)
 	{
 		TileMapEditorUI_init(window, texture_pallet);
 	}
@@ -57,7 +58,7 @@ namespace Engine {
 
 	}
 
-	void TileMapEditorUI::TileMapEditorUI_main(sf::RenderWindow &window) {
+	void TileMapEditorUI::TileMapEditorUI_main(sf::RenderWindow& window) {
 		window.draw(ui_sprite_);
 		window.draw(b_one_.b_sprite_);
 		//window.draw(b_one_.b_collisionbox_);
@@ -65,5 +66,12 @@ namespace Engine {
 		window.draw(b_three_.b_sprite_);
 		window.draw(b_four_.b_sprite_);
 
+	}
+
+	void TileMapEditorUI::setStatus(BrushStatus new_status_) {
+		current_status_ = new_status_;
+	}
+	BrushStatus TileMapEditorUI::getStatus() {
+		return current_status_;
 	}
 }

@@ -22,8 +22,10 @@ private:
 	unsigned int b_sizex_;
 	unsigned int b_sizey_;
 	// Logic Members
+public:
 	bool b_selected_;
 	// Collision Members (Default Constructor Called)
+private:
 	sf::FloatRect b_bounds_;
 public:
 	sf::RectangleShape b_collisionbox_;

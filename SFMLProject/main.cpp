@@ -70,15 +70,14 @@ int main()
 
 	// Developer Mode
 	Engine::TileMapEditorUI tilemap_editor("Assets/ToolboxUI.png", textures, window);
+	sf::View editor_view(window.getDefaultView());
 
 	clock.start();
 
 	// MAIN LOOP
 	while (window.isOpen())
 	{
-		sf::Vector2i mouse_pos = sf::Mouse::getPosition(window);
-		float mouse_pos_x = (float)mouse_pos.x;
-		float mouse_pos_y = (float)mouse_pos.y;
+		sf::Vector2f mouse_pos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
 		while (const std::optional event = window.pollEvent())
 		{
 			if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>()) {
@@ -89,20 +88,68 @@ int main()
 						menu_state = true;
 						gameplay_state = false;
 						develop_state = false;
-					}
+					} //6 1 10 6 4 6 1
 					break;
 				case sf::Keyboard::Key::W:
-					player_obj.p_sprite_.move({ 0.0, -5.0 });
+					if (gameplay_state) { player_obj.p_sprite_.move({ 0.0, -5.0 }); }
+					if (develop_state) { editor_view.move({ 0.0, -10.0 }); }
 					break;
 				case sf::Keyboard::Key::A:
-					player_obj.p_sprite_.move({-5.0, 0.0});
+					if (gameplay_state) { player_obj.p_sprite_.move({ -5.0, 0.0 }); }
+					if (develop_state) { editor_view.move({ -10.0, 0.0 }); }
 					break;
 				case sf::Keyboard::Key::S:
-					player_obj.p_sprite_.move({ 0.0, 5.0 });
+					if (gameplay_state) { player_obj.p_sprite_.move({ 0.0, 5.0 }); }
+					if (develop_state) { editor_view.move({ 0.0, 10.0 }); }
 					break;
 				case sf::Keyboard::Key::D:
-					player_obj.p_sprite_.move({ 5.0, 0.0 });
+					if (gameplay_state) { player_obj.p_sprite_.move({ 5.0, 0.0 }); }
+					if (develop_state) { editor_view.move({ 10.0, 0.0 }); }
 					break;
+				}
+			}
+			if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
+				if (develop_state) {
+					if (tilemap_editor.b_one_.b_collisionbox_.getGlobalBounds().contains(mouse_pos)) {
+						tilemap_editor.b_one_.b_selected_ = !tilemap_editor.b_one_.b_selected_;
+						tilemap_editor.setStatus(Engine::BrushStatus::Texture_one);
+					}
+					if (tilemap_editor.b_two_.b_collisionbox_.getGlobalBounds().contains(mouse_pos)) {
+						tilemap_editor.b_two_.b_selected_ = !tilemap_editor.b_two_.b_selected_;
+						tilemap_editor.setStatus(Engine::BrushStatus::Texture_two);
+					}
+					if (tilemap_editor.b_three_.b_collisionbox_.getGlobalBounds().contains(mouse_pos)) {
+						tilemap_editor.b_three_.b_selected_ = !tilemap_editor.b_three_.b_selected_;
+						tilemap_editor.setStatus(Engine::BrushStatus::Texture_three);
+					}
+					if (tilemap_editor.b_four_.b_collisionbox_.getGlobalBounds().contains(mouse_pos)) {
+						tilemap_editor.b_four_.b_selected_ = !tilemap_editor.b_four_.b_selected_;
+						tilemap_editor.setStatus(Engine::BrushStatus::Texture_four);
+					}
+					if (tilemap_editor.getStatus() == Engine::BrushStatus::None) {
+						continue;
+					}
+				}
+			}
+			if (const auto* mouseMoved = event->getIf<sf::Event::MouseMoved>()) {
+				if (develop_state) {
+
+				tilemap_editor.b_one_.b_sprite_.setColor(
+					tilemap_editor.b_one_.b_collisionbox_
+					.getGlobalBounds()
+					.contains(mouse_pos) ? C_SELECTED : C_ORIGINAL);
+				tilemap_editor.b_two_.b_sprite_.setColor(
+					tilemap_editor.b_two_.b_collisionbox_
+					.getGlobalBounds()
+					.contains(mouse_pos) ? C_SELECTED : C_ORIGINAL);
+				tilemap_editor.b_three_.b_sprite_.setColor(
+					tilemap_editor.b_three_.b_collisionbox_
+					.getGlobalBounds()
+					.contains(mouse_pos) ? C_SELECTED : C_ORIGINAL);
+				tilemap_editor.b_four_.b_sprite_.setColor(
+					tilemap_editor.b_four_.b_collisionbox_
+					.getGlobalBounds()
+					.contains(mouse_pos) ? C_SELECTED : C_ORIGINAL);
 				}
 			}
 		}
@@ -110,7 +157,7 @@ int main()
 		if (menu_state) {
 			// Start Button
 			window.setView(window.getDefaultView());
-			if (start_button.b_collisionbox_.getGlobalBounds().contains({ mouse_pos_x, mouse_pos_y })) {
+			if (start_button.b_collisionbox_.getGlobalBounds().contains(mouse_pos)) {
 				// Slight transparent effect
 				start_button.b_sprite_.setColor(C_SELECTED);
 
@@ -126,7 +173,7 @@ int main()
 			}
 
 			// Settings Button
-			if (settings_button.b_collisionbox_.getGlobalBounds().contains({ mouse_pos_x,mouse_pos_y })) {
+			if (settings_button.b_collisionbox_.getGlobalBounds().contains(mouse_pos)) {
 				// Slight transparent effect
 				settings_button.b_sprite_.setColor(C_SELECTED);
 
@@ -144,7 +191,7 @@ int main()
 			}
 
 			// Quit
-			if (quit_button.b_collisionbox_.getGlobalBounds().contains({ mouse_pos_x,mouse_pos_y })) {
+			if (quit_button.b_collisionbox_.getGlobalBounds().contains(mouse_pos)) {
 				// Slight transparent effect
 				quit_button.b_sprite_.setColor(C_SELECTED);
 
@@ -189,6 +236,25 @@ int main()
 			continue;
 		}
 		if (develop_state) {
+			window.setView(editor_view);
+			if (tilemap_editor.getStatus() != Engine::BrushStatus::None && sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
+				int row = mouse_pos.y / TILE_SIZE;
+				int col = mouse_pos.x / TILE_SIZE;
+				switch (tilemap_editor.current_status_) {
+				case Engine::BrushStatus::Texture_one:
+					map_arr[row][col] = 0;
+					break;
+				case Engine::BrushStatus::Texture_two:
+					map_arr[row][col] = 1;
+					break;
+				case Engine::BrushStatus::Texture_three:
+					map_arr[row][col] = 2;
+					break;
+				case Engine::BrushStatus::Texture_four:
+					map_arr[row][col] = 0;
+					break;
+				}
+			}
 			window.clear();
 			Engine::tile_main(tile, map_arr, textures, window);
 			tilemap_editor.TileMapEditorUI_main(window);
