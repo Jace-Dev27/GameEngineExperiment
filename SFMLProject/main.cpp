@@ -25,8 +25,7 @@ int main()
 	
 
 	int map_arr[ROWS][COLS];
-	// Loads the Map Tile Set from MapData.txt
-	Engine::tilemap_load(map_arr);
+	// Initial load, uses default map
 	Engine::tilemap_init(map_arr, window);
 	sf::View player_view({0,0}, {256, 256});
 
@@ -43,16 +42,19 @@ int main()
 	start_button.b_collisionbox_.setFillColor(sf::Color(0, 0, 0, 0));
 
 
-	Engine::Button settings_button("Assets/button_01.png", window);
-	settings_button.b_sprite_.move({ 0, 60.0f });
-	settings_button.b_collisionbox_.move({ 0, 60.0f });
-	settings_button.b_collisionbox_.setFillColor(sf::Color(0, 0, 0, 0));
+	Engine::Button edit_button("Assets/button_04.png", window);
+	edit_button.b_sprite_.move({ 0, 60.0f });
+	edit_button.b_collisionbox_.move({ 0, 60.0f });
+
 	// add a move function that moves both collision box and sprite
 
 	Engine::Button quit_button("Assets/button_03.png", window);
-	quit_button.b_sprite_.move({ 0, 120.0f });
-	quit_button.b_collisionbox_.move({ 0, 120.0f });
-	quit_button.b_collisionbox_.setFillColor(sf::Color(0, 0, 0, 0));
+	quit_button.b_sprite_.move({ 0, 180.0f });
+	quit_button.b_collisionbox_.move({ 0, 180.0f });
+
+	Engine::Button load_button("Assets/button_05.png", window);
+	load_button.b_sprite_.move({ 0, 120.0f });
+	load_button.b_collisionbox_.move({ 0, 120.0f });
 
 	sf::Clock clock;
 
@@ -69,7 +71,7 @@ int main()
 
 
 	// Developer Mode
-	Engine::TileMapEditorUI tilemap_editor("Assets/ToolboxUI.png", textures, window);
+	Engine::TileMapEditorUI tilemap_editor("Assets/ToolboxUI.png", "Assets/SaveIcon.png", textures, window);
 	sf::View editor_view(window.getDefaultView());
 
 	clock.start();
@@ -77,7 +79,10 @@ int main()
 	// MAIN LOOP
 	while (window.isOpen())
 	{
-		sf::Vector2f mouse_pos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
+		sf::Vector2i pixel_pos = sf::Mouse::getPosition(window);
+		sf::Vector2f mouse_pos = window.mapPixelToCoords(pixel_pos);
+		// UI is drawn based on default window view
+		sf::Vector2f mouse_pos_UI = window.mapPixelToCoords(pixel_pos, window.getDefaultView());
 		while (const std::optional event = window.pollEvent())
 		{
 			if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>()) {
@@ -109,20 +114,31 @@ int main()
 				}
 			}
 			if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
+				if (menu_state) {
+					if (load_button.b_collisionbox_.getGlobalBounds().contains(mouse_pos)) {
+						cout << "Loading User Provided Map!" << endl;
+						Engine::tilemap_load(map_arr, "Assets/TileMap/UserMapData.txt");
+					}
+
+				}
 				if (develop_state) {
-					if (tilemap_editor.b_one_.b_collisionbox_.getGlobalBounds().contains(mouse_pos)) {
+					if (tilemap_editor.b_save_.b_collisionbox_.getGlobalBounds().contains(mouse_pos_UI)) {
+						tilemap_editor.b_save_.b_selected_ = !tilemap_editor.b_save_.b_selected_;
+						Engine::tilemap_save(map_arr);
+					}
+					if (tilemap_editor.b_one_.b_collisionbox_.getGlobalBounds().contains(mouse_pos_UI)) {
 						tilemap_editor.b_one_.b_selected_ = !tilemap_editor.b_one_.b_selected_;
 						tilemap_editor.setStatus(Engine::BrushStatus::Texture_one);
 					}
-					if (tilemap_editor.b_two_.b_collisionbox_.getGlobalBounds().contains(mouse_pos)) {
+					if (tilemap_editor.b_two_.b_collisionbox_.getGlobalBounds().contains(mouse_pos_UI)) {
 						tilemap_editor.b_two_.b_selected_ = !tilemap_editor.b_two_.b_selected_;
 						tilemap_editor.setStatus(Engine::BrushStatus::Texture_two);
 					}
-					if (tilemap_editor.b_three_.b_collisionbox_.getGlobalBounds().contains(mouse_pos)) {
+					if (tilemap_editor.b_three_.b_collisionbox_.getGlobalBounds().contains(mouse_pos_UI)) {
 						tilemap_editor.b_three_.b_selected_ = !tilemap_editor.b_three_.b_selected_;
 						tilemap_editor.setStatus(Engine::BrushStatus::Texture_three);
 					}
-					if (tilemap_editor.b_four_.b_collisionbox_.getGlobalBounds().contains(mouse_pos)) {
+					if (tilemap_editor.b_four_.b_collisionbox_.getGlobalBounds().contains(mouse_pos_UI)) {
 						tilemap_editor.b_four_.b_selected_ = !tilemap_editor.b_four_.b_selected_;
 						tilemap_editor.setStatus(Engine::BrushStatus::Texture_four);
 					}
@@ -132,24 +148,37 @@ int main()
 				}
 			}
 			if (const auto* mouseMoved = event->getIf<sf::Event::MouseMoved>()) {
+				// Figure out some way to handle events better based on mode, maybe move the
+				// state branches into their own file
+				if (menu_state) {
+					load_button.b_sprite_.setColor(
+						load_button.b_collisionbox_
+						.getGlobalBounds()
+						.contains(mouse_pos) ? C_SELECTED : C_ORIGINAL);
+				}
 				if (develop_state) {
 
 				tilemap_editor.b_one_.b_sprite_.setColor(
 					tilemap_editor.b_one_.b_collisionbox_
 					.getGlobalBounds()
-					.contains(mouse_pos) ? C_SELECTED : C_ORIGINAL);
+					.contains(mouse_pos_UI) ? C_SELECTED : C_ORIGINAL);
 				tilemap_editor.b_two_.b_sprite_.setColor(
 					tilemap_editor.b_two_.b_collisionbox_
 					.getGlobalBounds()
-					.contains(mouse_pos) ? C_SELECTED : C_ORIGINAL);
+					.contains(mouse_pos_UI) ? C_SELECTED : C_ORIGINAL);
 				tilemap_editor.b_three_.b_sprite_.setColor(
 					tilemap_editor.b_three_.b_collisionbox_
 					.getGlobalBounds()
-					.contains(mouse_pos) ? C_SELECTED : C_ORIGINAL);
+					.contains(mouse_pos_UI) ? C_SELECTED : C_ORIGINAL);
 				tilemap_editor.b_four_.b_sprite_.setColor(
 					tilemap_editor.b_four_.b_collisionbox_
 					.getGlobalBounds()
-					.contains(mouse_pos) ? C_SELECTED : C_ORIGINAL);
+					.contains(mouse_pos_UI) ? C_SELECTED : C_ORIGINAL);
+				}
+			}
+			if (const auto* mouseScrolled = event->getIf<sf::Event::MouseWheelScrolled>()) {
+				if (develop_state) {
+					(mouseScrolled->delta > 0) ? editor_view.zoom(0.9) : editor_view.zoom(1.1);
 				}
 			}
 		}
@@ -172,10 +201,10 @@ int main()
 				start_button.b_sprite_.setColor(C_ORIGINAL);
 			}
 
-			// Settings Button
-			if (settings_button.b_collisionbox_.getGlobalBounds().contains(mouse_pos)) {
+			// Edit Button
+			if (edit_button.b_collisionbox_.getGlobalBounds().contains(mouse_pos)) {
 				// Slight transparent effect
-				settings_button.b_sprite_.setColor(C_SELECTED);
+				edit_button.b_sprite_.setColor(C_SELECTED);
 
 				if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
 					menu_state = false;
@@ -187,7 +216,7 @@ int main()
 			}
 			else {
 				// Original transparency
-				settings_button.b_sprite_.setColor(C_ORIGINAL);
+				edit_button.b_sprite_.setColor(C_ORIGINAL);
 			}
 
 			// Quit
@@ -208,16 +237,11 @@ int main()
 
 			window.clear();
 
-			// Collision box only needs to be drawn if trying to debug
-			window.draw(start_button.b_collisionbox_);
 			window.draw(start_button.b_sprite_);
-
-			//window.draw(settings_bound_box);
-			window.draw(settings_button.b_collisionbox_);
-			window.draw(settings_button.b_sprite_);
-
-			window.draw(quit_button.b_collisionbox_);
+			window.draw(edit_button.b_sprite_);
 			window.draw(quit_button.b_sprite_);
+			window.draw(load_button.b_sprite_);
+
 			window.display();
 			continue;
 		}
@@ -236,10 +260,13 @@ int main()
 			continue;
 		}
 		if (develop_state) {
-			window.setView(editor_view);
 			if (tilemap_editor.getStatus() != Engine::BrushStatus::None && sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
 				int row = mouse_pos.y / TILE_SIZE;
 				int col = mouse_pos.x / TILE_SIZE;
+				// Prevents accidental drawing while selecting a brush
+				if (row > ROWS || row < 0 || col > COLS || col < 0) {
+					continue;
+			    }
 				switch (tilemap_editor.current_status_) {
 				case Engine::BrushStatus::Texture_one:
 					map_arr[row][col] = 0;
@@ -256,8 +283,11 @@ int main()
 				}
 			}
 			window.clear();
+			window.setView(editor_view);
 			Engine::tile_main(tile, map_arr, textures, window);
+			window.setView(window.getDefaultView());
 			tilemap_editor.TileMapEditorUI_main(window);
+			window.setView(editor_view);
 			window.display();
 			continue;
 		}

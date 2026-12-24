@@ -28,15 +28,18 @@ void tilemap_init(int (&map_arr)[ROWS][COLS], sf::Window &window) {
 	// H for vertical tiles
 	screen_tile_width = window.getSize().x / 128.0f;
 	screen_tile_height = window.getSize().y / 128.0f;
+	// Base Map
+	tilemap_load(map_arr, "Assets/TileMap/MapData.txt");
 }
 
-void tilemap_load(int (&map_arr)[ROWS][COLS]) {
+void tilemap_load(int (&map_arr)[ROWS][COLS], const char* map_file_path) {
 	// Grab Tile Data Json
-	std::ifstream input_file("Assets/TileMap/MapData.txt");
+	std::ifstream input_file(map_file_path);
 	if (!input_file.is_open()) {
-		std::cerr << "File Could Not Open" << std::endl;
+		std::cerr << "File Could Not Open !" << std::endl;
 		return;
 	}
+	// For now maps default at 10 x 10, no dynamic size
 	for (int i = 0; i < ROWS; i++) {
 		for (int j = 0; j < COLS; j++) {
 			input_file >> map_arr[i][j];
@@ -46,9 +49,17 @@ void tilemap_load(int (&map_arr)[ROWS][COLS]) {
 
 }
 
-void tilemap_save() {
+void tilemap_save(int(&map_arr)[ROWS][COLS]) {
 	std::cout << "Saving Tile Data!" << std::endl;
-	std::ofstream map_outputFile("Assets/TileMap/MapData.txt");
+	std::ofstream map_outputFile("Assets/TileMap/UserMapData.txt");
+	for (int i = 0; i < ROWS; i++) {
+		for (int j = 0; j < COLS; j++) {
+			int text_id = map_arr[i][j];
+			map_outputFile << text_id << " ";
+		}
+		map_outputFile << "\n";
+	}
+	
 }
 
 }

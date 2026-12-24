@@ -12,7 +12,7 @@ enum class BrushStatus {
 class TileMapEditorUI {
 public:
 	// Initalize the UI Editor with textures and interactable UI elements
-	TileMapEditorUI(const char* file_path, std::vector<sf::Texture> &texture_pallet, sf::RenderWindow &window);
+	TileMapEditorUI(const char* brush_file_path, const char* save_file_path, std::vector<sf::Texture> &texture_pallet, sf::RenderWindow &window);
 	~TileMapEditorUI();
 	// initializes the appearnce of the tile pallet UI
 	void TileMapEditorUI_init(sf::RenderWindow &window, std::vector<sf::Texture>& texture_pallet);
@@ -23,11 +23,13 @@ public:
 
 private:
 	sf::Texture ui_texture_;
+	sf::Texture ui_save_;
 	int ui_sizex_;
 	int ui_sizey_;
 	// Display four of these textures
 public:
 	sf::Sprite ui_sprite_;
+	Button b_save_;
 	Button b_one_;
 	Button b_two_;
 	Button b_three_;

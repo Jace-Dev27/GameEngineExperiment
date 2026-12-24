@@ -13,9 +13,9 @@ void tile_main(sf::Sprite tile, int(&map_arr)[ROWS][COLS], std::vector<sf::Textu
 void tilemap_init(int(&map_arr)[ROWS][COLS], sf::Window &window);
 
 // Populates map_arr using data from MapData.txt
-void tilemap_load(int (&map_arr)[ROWS][COLS]);
+void tilemap_load(int (&map_arr)[ROWS][COLS], const char* map_file_path);
 
 // Stores the data id, map tile location data to a file
-void tilemap_save();
+void tilemap_save(int(&map_arr)[ROWS][COLS]);
 }
 
