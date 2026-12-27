@@ -1,9 +1,9 @@
 #pragma once
 #include <SFML/Graphics.hpp>
-#include "Player.h"
+#include "Entity.h"
 
 namespace Engine {
 
-	void PlayerAnimation(sf::RenderWindow &window, std::vector<sf::Sprite>& animations, Engine::Player &player, Engine::Player::PlayerDirection dir);
-	void PlayerAnimationLoop(sf::RenderWindow &window, Engine::Player& player, sf::Sprite& animation);
+	void PlayerAnimation(sf::RenderWindow &window, std::vector<sf::Sprite>& animations, Engine::Entity &player, Engine::Entity::EntityDirection dir);
+	void PlayerAnimationLoop(sf::RenderWindow &window, Engine::Entity& player, sf::Sprite& animation);
 }

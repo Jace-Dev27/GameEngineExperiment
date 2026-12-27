@@ -1,7 +1,7 @@
 ﻿#include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
 #include <iostream>
-#include "Player.h"
+#include "Entity.h"
 #include "Button.h"
 #include "TileManager.h"
 #include "TextureLoader.h"
@@ -54,9 +54,23 @@ int main()
 	load_button.b_sprite_.move({ 0, 120.0f });
 	load_button.b_collisionbox_.move({ 0, 120.0f });
 
+
+	// Timer and Clock variables
+	// ------------------------------------------------------------------
 	sf::Clock clock;
 	sf::Time delta_time;
 	sf::Time elapsedTime;
+
+	// 150 miliseconds
+	float attack_cooldown = 0.15f;
+	sf::Clock attack_clock;
+	sf::Time elapsedAttackTime;
+
+	float color_reset_time = 0.25f;
+	sf::Clock reset_clock;
+	sf::Time elapsedResetTime;
+
+	// ------------------------------------------------------------------
 
 	// start off in menu
 	bool menu_state = true;
@@ -64,10 +78,8 @@ int main()
 	bool develop_state = false;
 
 	// Players are designed 32x32 but tiles are 128x128 so I will scale
-
-	// ------------------------------------------------------------------
 	// Player and Animation Variables
-
+	// ------------------------------------------------------------------
 	std::vector<sf::Sprite> animations;
 	sf::Texture player_w_up("Assets/PlayerWalkUp.png");
 	sf::Texture player_w_left("Assets/PlayerWalkLeft.png");
@@ -91,17 +103,21 @@ int main()
 	animations.push_back(down_animation);
 	animations.push_back(right_animation);
 
-	// placeholder idle text
-	sf::Texture temp_idle_texture("Assets/PlayerWalkLeft.png");
-	Engine::Player player_obj("Assets/PlayerWalkLeft.png", window);
-	player_obj.p_sprite_.setTextureRect(base_slice);
-	//player_obj.p_sprite_.setScale({ 4.0, 4.0 });
+	Engine::Entity player_obj("Assets/PlayerWalkDown.png", window);
+	player_obj.e_sprite_.setScale({ 2.0, 2.0 });
+	// Remember to recenter after assigning texture rect
+	player_obj.e_sprite_.setTextureRect(base_slice);
+	player_obj.e_sprite_.setOrigin({ player_obj.e_sprite_.getLocalBounds().size / 2.0f });
 
 
-	sf::View player_view({0,0}, {256, 256});
+	sf::View player_view({0,0 }, { 256, 256 });
+	player_view.setCenter(player_obj.e_sprite_.getOrigin());
 
-	// Cut out slice of the animation
-	
+	Engine::Entity enemy_01("Assets/Enemy.png", window);
+	enemy_01.e_sprite_.setPosition({ 128, 128 });
+	enemy_01.e_sprite_.setScale({ 2.0, 2.0 });
+	enemy_01.e_sprite_.setTextureRect(base_slice);
+	enemy_01.e_sprite_.setOrigin({ player_obj.e_sprite_.getLocalBounds().size / 2.0f });
 	// ------------------------------------------------------------------
 
 
@@ -113,7 +129,11 @@ int main()
 	sf::View editor_view(window.getDefaultView());
 
 	clock.start();
+	attack_clock.start();
+	reset_clock.start();
 
+	// CAP AT 120 FPS
+	window.setFramerateLimit(120);
 	// MAIN LOOP
 	while (window.isOpen())
 	{
@@ -136,22 +156,22 @@ int main()
 					break;
 				case sf::Keyboard::Key::W:
 					if (gameplay_state) {
-						player_obj.PlayerMovement(Engine::Player::Up);
+						player_obj.EntityMovement(Engine::Entity::Up);
 					}
 					if (develop_state) { editor_view.move({ 0.0, -10.0 }); }
 					break;
 				case sf::Keyboard::Key::A:
 					if (gameplay_state) {
-						player_obj.PlayerMovement(Engine::Player::Left);
+						player_obj.EntityMovement(Engine::Entity::Left);
 					}
 					if (develop_state) { editor_view.move({ -10.0, 0.0 }); }
 					break;
 				case sf::Keyboard::Key::S:
-					if (gameplay_state) { player_obj.PlayerMovement(Engine::Player::Down); }
+					if (gameplay_state) { player_obj.EntityMovement(Engine::Entity::Down); }
 					if (develop_state) { editor_view.move({ 0.0, 10.0 }); }
 					break;
 				case sf::Keyboard::Key::D:
-					if (gameplay_state) { player_obj.PlayerMovement(Engine::Player::Right); }
+					if (gameplay_state) { player_obj.EntityMovement(Engine::Entity::Right); }
 					if (develop_state) { editor_view.move({ 10.0, 0.0 }); }
 					break;
 				}
@@ -163,6 +183,14 @@ int main()
 						Engine::tilemap_load(map_arr, "Assets/TileMap/UserMapData.txt");
 					}
 
+				}
+				if (gameplay_state) {
+					elapsedAttackTime += attack_clock.restart();
+					// Cap a players range for attack
+					if (enemy_01.e_sprite_.getGlobalBounds().contains(mouse_pos) && elapsedAttackTime.asSeconds() >= attack_cooldown) {	
+						player_obj.EntityAttack(50.0f, enemy_01);
+						elapsedAttackTime = sf::Time::Zero;
+					}
 				}
 				if (develop_state) {
 					if (tilemap_editor.b_save_.b_collisionbox_.getGlobalBounds().contains(mouse_pos_UI)) {
@@ -294,29 +322,39 @@ int main()
 			float dt = delta_time.asSeconds();
 			elapsedTime += delta_time;
 
-			player_view.setCenter(player_obj.p_sprite_.getPosition());
+
+			elapsedResetTime += reset_clock.restart();
+			if (elapsedResetTime.asSeconds() >= color_reset_time && enemy_01.isAlive()) {
+				enemy_01.e_sprite_.setColor(sf::Color(255, 255, 255, 255));
+				elapsedResetTime = sf::Time::Zero;
+			}
+
+			player_view.setCenter(player_obj.e_sprite_.getPosition());
 			window.setView(player_view);
 
 			window.clear();
 			Engine::tile_main(tile, map_arr, textures, window);
 			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W) && elapsedTime.asSeconds() >= 0.25f) {
-				Engine::PlayerAnimation(window, animations, player_obj, Engine::Player::PlayerDirection::Up);
+				Engine::PlayerAnimation(window, animations, player_obj, Engine::Entity::EntityDirection::Up);
 				elapsedTime = sf::Time::Zero;
-			}
+			} else
 			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) && elapsedTime.asSeconds() >= 0.25f) {
-				Engine::PlayerAnimation(window, animations, player_obj, Engine::Player::PlayerDirection::Left);
+				Engine::PlayerAnimation(window, animations, player_obj, Engine::Entity::EntityDirection::Left);
 				elapsedTime = sf::Time::Zero;
 			}
 			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S) && elapsedTime.asSeconds() >= 0.25f) {
-				Engine::PlayerAnimation(window, animations, player_obj, Engine::Player::PlayerDirection::Down);
+				Engine::PlayerAnimation(window, animations, player_obj, Engine::Entity::EntityDirection::Down);
 				elapsedTime = sf::Time::Zero;
-			}
+			} else
 			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) && elapsedTime.asSeconds() >= 0.25f) {
-				Engine::PlayerAnimation(window, animations, player_obj, Engine::Player::PlayerDirection::Right);
+				Engine::PlayerAnimation(window, animations, player_obj, Engine::Entity::EntityDirection::Right);
 				elapsedTime = sf::Time::Zero;
 			}
 
-			window.draw(player_obj.p_sprite_);
+			// Draw enemies first then player
+			window.draw(enemy_01.e_sprite_);
+
+			window.draw(player_obj.e_sprite_);
 			window.display();
 			continue;
 		}

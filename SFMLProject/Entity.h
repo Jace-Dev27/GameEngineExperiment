@@ -1,11 +1,40 @@
 #pragma once
+#include <SFML/Graphics.hpp>
+namespace Engine {
+
 class Entity
 {
-public: 
 
-	Entity();
-	~Entity();
-private:
+public:
 
+enum EntityDirection {
+	Up,
+	Down,
+	Left,
+	Right
 };
+
+float ENTITY_SPEED_ = 5.0f;
+	// 1-arg constructor
+	Entity(const char* file_path, sf::RenderWindow &window);
+	// Destructor
+	~Entity();
+
+	void EntityMovement(EntityDirection dir);
+	void EntityAttack(float dmg, Entity &receiver);
+	bool isAlive();
+private:
+	void EntityInit(sf::RenderWindow &window);
+
+
+private:
+	sf::Texture e_texture_;
+	unsigned int e_sizex_;
+	unsigned int e_sizey_;
+	float e_health;
+public:
+	sf::Sprite e_sprite_;
+};
+
+}
 
