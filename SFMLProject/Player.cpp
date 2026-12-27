@@ -16,8 +16,25 @@ namespace Engine {
 	}
 
 	void Player::PlayerInit(sf::RenderWindow& window) {
-		p_sprite_.scale({ 0.75f, 0.75f });
 		p_sprite_.setOrigin({ p_sizex_ / 2.0f, p_sizey_ / 2.0f });
+	}
+
+
+	void Player::PlayerMovement(Player::PlayerDirection dir) {
+		switch (dir) {
+		case Player::Up:
+			p_sprite_.move({ 0.0, -PLAYER_SPEED_ });
+			break;
+		case Player::Left:
+			p_sprite_.move({ -PLAYER_SPEED_, 0.0 });
+			break;
+		case Player::Down:
+			p_sprite_.move({ 0.0, PLAYER_SPEED_ });
+			break;
+		case Player::Right:
+			p_sprite_.move({ PLAYER_SPEED_, 0.0 });
+			break;
+		}
 	}
 }
 

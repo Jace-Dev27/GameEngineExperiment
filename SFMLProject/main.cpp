@@ -7,6 +7,7 @@
 #include "TextureLoader.h"
 #include "Constants.hpp"
 #include "TileMapEditorUI.h"
+#include "Animation.h"
 
 using std::cout;
 using std::endl;
@@ -27,7 +28,6 @@ int main()
 	int map_arr[ROWS][COLS];
 	// Initial load, uses default map
 	Engine::tilemap_init(map_arr, window);
-	sf::View player_view({0,0}, {256, 256});
 
 
 	std::vector<sf::Texture> textures;
@@ -35,8 +35,6 @@ int main()
 	// Base tile
 	sf::Sprite tile(textures[0]);
 
-	Engine::Player player_obj("Assets/mercy2.png", window);
-	player_obj.p_sprite_.scale({ 0.25, 0.25 });
 
 	Engine::Button start_button("Assets/button_02.png", window);
 	start_button.b_collisionbox_.setFillColor(sf::Color(0, 0, 0, 0));
@@ -57,14 +55,54 @@ int main()
 	load_button.b_collisionbox_.move({ 0, 120.0f });
 
 	sf::Clock clock;
-
 	sf::Time delta_time;
+	sf::Time elapsedTime;
 
 	// start off in menu
 	bool menu_state = true;
 	bool gameplay_state = false;
 	bool develop_state = false;
 
+	// Players are designed 32x32 but tiles are 128x128 so I will scale
+
+	// ------------------------------------------------------------------
+	// Player and Animation Variables
+
+	std::vector<sf::Sprite> animations;
+	sf::Texture player_w_up("Assets/PlayerWalkUp.png");
+	sf::Texture player_w_left("Assets/PlayerWalkLeft.png");
+	sf::Texture player_w_down("Assets/PlayerWalkDown.png");
+	sf::Texture player_w_right("Assets/PlayerWalkRight.png");
+
+	sf::Sprite up_animation(player_w_up);
+	sf::Sprite left_animation(player_w_left);
+	sf::Sprite down_animation(player_w_down);
+	sf::Sprite right_animation(player_w_right);
+
+	sf::IntRect base_slice({0,0}, {32, 32});
+
+	up_animation.setTextureRect(base_slice);
+	left_animation.setTextureRect(base_slice);
+	down_animation.setTextureRect(base_slice);
+	right_animation.setTextureRect(base_slice);
+
+	animations.push_back(up_animation);
+	animations.push_back(left_animation);
+	animations.push_back(down_animation);
+	animations.push_back(right_animation);
+
+	// placeholder idle text
+	sf::Texture temp_idle_texture("Assets/PlayerWalkLeft.png");
+	Engine::Player player_obj("Assets/PlayerWalkLeft.png", window);
+	player_obj.p_sprite_.setTextureRect(base_slice);
+	//player_obj.p_sprite_.setScale({ 4.0, 4.0 });
+
+
+	sf::View player_view({0,0}, {256, 256});
+
+	// Cut out slice of the animation
+	
+	// ------------------------------------------------------------------
 
 
 
@@ -83,6 +121,7 @@ int main()
 		sf::Vector2f mouse_pos = window.mapPixelToCoords(pixel_pos);
 		// UI is drawn based on default window view
 		sf::Vector2f mouse_pos_UI = window.mapPixelToCoords(pixel_pos, window.getDefaultView());
+		// Events are used for single input response
 		while (const std::optional event = window.pollEvent())
 		{
 			if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>()) {
@@ -93,22 +132,26 @@ int main()
 						menu_state = true;
 						gameplay_state = false;
 						develop_state = false;
-					} //6 1 10 6 4 6 1
+					}
 					break;
 				case sf::Keyboard::Key::W:
-					if (gameplay_state) { player_obj.p_sprite_.move({ 0.0, -5.0 }); }
+					if (gameplay_state) {
+						player_obj.PlayerMovement(Engine::Player::Up);
+					}
 					if (develop_state) { editor_view.move({ 0.0, -10.0 }); }
 					break;
 				case sf::Keyboard::Key::A:
-					if (gameplay_state) { player_obj.p_sprite_.move({ -5.0, 0.0 }); }
+					if (gameplay_state) {
+						player_obj.PlayerMovement(Engine::Player::Left);
+					}
 					if (develop_state) { editor_view.move({ -10.0, 0.0 }); }
 					break;
 				case sf::Keyboard::Key::S:
-					if (gameplay_state) { player_obj.p_sprite_.move({ 0.0, 5.0 }); }
+					if (gameplay_state) { player_obj.PlayerMovement(Engine::Player::Down); }
 					if (develop_state) { editor_view.move({ 0.0, 10.0 }); }
 					break;
 				case sf::Keyboard::Key::D:
-					if (gameplay_state) { player_obj.p_sprite_.move({ 5.0, 0.0 }); }
+					if (gameplay_state) { player_obj.PlayerMovement(Engine::Player::Right); }
 					if (develop_state) { editor_view.move({ 10.0, 0.0 }); }
 					break;
 				}
@@ -148,7 +191,7 @@ int main()
 				}
 			}
 			if (const auto* mouseMoved = event->getIf<sf::Event::MouseMoved>()) {
-				// Figure out some way to handle events better based on mode, maybe move the
+				// Figure out some way to handle events better, based on mode, maybe move the
 				// state branches into their own file
 				if (menu_state) {
 					load_button.b_sprite_.setColor(
@@ -249,12 +292,30 @@ int main()
 		if (gameplay_state) {
 			delta_time = clock.restart();
 			float dt = delta_time.asSeconds();
+			elapsedTime += delta_time;
 
 			player_view.setCenter(player_obj.p_sprite_.getPosition());
 			window.setView(player_view);
 
 			window.clear();
 			Engine::tile_main(tile, map_arr, textures, window);
+			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W) && elapsedTime.asSeconds() >= 0.25f) {
+				Engine::PlayerAnimation(window, animations, player_obj, Engine::Player::PlayerDirection::Up);
+				elapsedTime = sf::Time::Zero;
+			}
+			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) && elapsedTime.asSeconds() >= 0.25f) {
+				Engine::PlayerAnimation(window, animations, player_obj, Engine::Player::PlayerDirection::Left);
+				elapsedTime = sf::Time::Zero;
+			}
+			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S) && elapsedTime.asSeconds() >= 0.25f) {
+				Engine::PlayerAnimation(window, animations, player_obj, Engine::Player::PlayerDirection::Down);
+				elapsedTime = sf::Time::Zero;
+			}
+			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) && elapsedTime.asSeconds() >= 0.25f) {
+				Engine::PlayerAnimation(window, animations, player_obj, Engine::Player::PlayerDirection::Right);
+				elapsedTime = sf::Time::Zero;
+			}
+
 			window.draw(player_obj.p_sprite_);
 			window.display();
 			continue;

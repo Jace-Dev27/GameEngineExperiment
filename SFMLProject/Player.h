@@ -6,11 +6,20 @@ class Player
 {
 
 public:
-float PLAYER_SPEED_ = 500.0f;
+
+enum PlayerDirection {
+	Up,
+	Down,
+	Left,
+	Right
+};
+float PLAYER_SPEED_ = 5.0f;
 	// 1-arg constructor
 	Player(const char* file_path, sf::RenderWindow &window);
 	// Destructor
 	~Player();
+
+	void PlayerMovement(PlayerDirection dir);
 private:
 	void PlayerInit(sf::RenderWindow &window);
 
