@@ -8,6 +8,7 @@
 #include "Constants.hpp"
 #include "TileMapEditorUI.h"
 #include "Animation.h"
+#include "Serializer.h"
 
 using std::cout;
 using std::endl;
@@ -23,7 +24,7 @@ int main()
 	tile_01.b_collisionbox_.setPosition({ 0, 0 });
 	tile_01.b_collisionbox_.setFillColor(sf::Color::Red);
 
-	
+
 
 	int map_arr[ROWS][COLS];
 	// Initial load, uses default map
@@ -70,6 +71,10 @@ int main()
 	sf::Clock reset_clock;
 	sf::Time elapsedResetTime;
 
+	float spawn_cooldown = 15.00f;
+	sf::Clock spawn_clock;
+	sf::Time elapsedSpawnTime;
+
 	// ------------------------------------------------------------------
 
 	// start off in menu
@@ -91,7 +96,7 @@ int main()
 	sf::Sprite down_animation(player_w_down);
 	sf::Sprite right_animation(player_w_right);
 
-	sf::IntRect base_slice({0,0}, {32, 32});
+	sf::IntRect base_slice({ 0,0 }, { 32, 32 });
 
 	up_animation.setTextureRect(base_slice);
 	left_animation.setTextureRect(base_slice);
@@ -110,14 +115,26 @@ int main()
 	player_obj.e_sprite_.setOrigin({ player_obj.e_sprite_.getLocalBounds().size / 2.0f });
 
 
-	sf::View player_view({0,0 }, { 256, 256 });
+	sf::View player_view({ 0,0 }, { 256, 256 });
 	player_view.setCenter(player_obj.e_sprite_.getOrigin());
+	// Enemy Spawn
 
-	Engine::Entity enemy_01("Assets/Enemy.png", window);
-	enemy_01.e_sprite_.setPosition({ 128, 128 });
-	enemy_01.e_sprite_.setScale({ 2.0, 2.0 });
-	enemy_01.e_sprite_.setTextureRect(base_slice);
-	enemy_01.e_sprite_.setOrigin({ player_obj.e_sprite_.getLocalBounds().size / 2.0f });
+	std::vector<std::unique_ptr<Engine::Entity>> enemies;
+
+	auto new_enemy = std::make_unique<Engine::Entity>("Assets/Enemy.png", window);
+	new_enemy->e_sprite_.setPosition({ 128, 128 });
+	new_enemy->e_sprite_.setScale({ 2.0, 2.0 });
+	new_enemy->e_sprite_.setTextureRect(base_slice);
+	new_enemy->e_sprite_.setOrigin({ player_obj.e_sprite_.getLocalBounds().size / 2.0f });
+	enemies.push_back(std::move(new_enemy));
+
+	auto new_enemy2 = std::make_unique<Engine::Entity>("Assets/Enemy.png", window);
+	new_enemy2->e_sprite_.setPosition({ 256, 256 });
+	new_enemy2->e_sprite_.setScale({ 2.0, 2.0 });
+	new_enemy2->e_sprite_.setTextureRect(base_slice);
+	new_enemy2->e_sprite_.setOrigin({ player_obj.e_sprite_.getLocalBounds().size / 2.0f });
+	enemies.push_back(std::move(new_enemy2));
+
 	// ------------------------------------------------------------------
 
 
@@ -125,12 +142,17 @@ int main()
 
 
 	// Developer Mode
+	// ------------------------------------------------------------------
 	Engine::TileMapEditorUI tilemap_editor("Assets/ToolboxUI.png", "Assets/SaveIcon.png", textures, window);
 	sf::View editor_view(window.getDefaultView());
+	std::string DataFilePath("Assets/EData/EngineData.json");
+	Engine::Serializer serializer(DataFilePath);
+	// ------------------------------------------------------------------
 
 	clock.start();
 	attack_clock.start();
 	reset_clock.start();
+	spawn_clock.start();
 
 	// CAP AT 120 FPS
 	window.setFramerateLimit(120);
@@ -175,6 +197,14 @@ int main()
 					if (develop_state) { editor_view.move({ 10.0, 0.0 }); }
 					break;
 				}
+				// CTRL + S to save
+				if (keyPressed->code == sf::Keyboard::Key::S && keyPressed->control) {
+					serializer.SaveData(enemies, player_obj);
+				}
+				// CTRL + L to load
+				if (keyPressed->code == sf::Keyboard::Key::L && keyPressed->control) {
+					serializer.LoadData(player_obj);
+				}
 			}
 			if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
 				if (menu_state) {
@@ -186,10 +216,13 @@ int main()
 				}
 				if (gameplay_state) {
 					elapsedAttackTime += attack_clock.restart();
+
 					// Cap a players range for attack
-					if (enemy_01.e_sprite_.getGlobalBounds().contains(mouse_pos) && elapsedAttackTime.asSeconds() >= attack_cooldown) {	
-						player_obj.EntityAttack(50.0f, enemy_01);
-						elapsedAttackTime = sf::Time::Zero;
+					for (auto& e : enemies) {
+						if (e->e_sprite_.getGlobalBounds().contains(mouse_pos) && elapsedAttackTime.asSeconds() >= attack_cooldown) {
+							player_obj.EntityAttack(50.0f, *e);
+							elapsedAttackTime = sf::Time::Zero;
+						}
 					}
 				}
 				if (develop_state) {
@@ -229,22 +262,22 @@ int main()
 				}
 				if (develop_state) {
 
-				tilemap_editor.b_one_.b_sprite_.setColor(
-					tilemap_editor.b_one_.b_collisionbox_
-					.getGlobalBounds()
-					.contains(mouse_pos_UI) ? C_SELECTED : C_ORIGINAL);
-				tilemap_editor.b_two_.b_sprite_.setColor(
-					tilemap_editor.b_two_.b_collisionbox_
-					.getGlobalBounds()
-					.contains(mouse_pos_UI) ? C_SELECTED : C_ORIGINAL);
-				tilemap_editor.b_three_.b_sprite_.setColor(
-					tilemap_editor.b_three_.b_collisionbox_
-					.getGlobalBounds()
-					.contains(mouse_pos_UI) ? C_SELECTED : C_ORIGINAL);
-				tilemap_editor.b_four_.b_sprite_.setColor(
-					tilemap_editor.b_four_.b_collisionbox_
-					.getGlobalBounds()
-					.contains(mouse_pos_UI) ? C_SELECTED : C_ORIGINAL);
+					tilemap_editor.b_one_.b_sprite_.setColor(
+						tilemap_editor.b_one_.b_collisionbox_
+						.getGlobalBounds()
+						.contains(mouse_pos_UI) ? C_SELECTED : C_ORIGINAL);
+					tilemap_editor.b_two_.b_sprite_.setColor(
+						tilemap_editor.b_two_.b_collisionbox_
+						.getGlobalBounds()
+						.contains(mouse_pos_UI) ? C_SELECTED : C_ORIGINAL);
+					tilemap_editor.b_three_.b_sprite_.setColor(
+						tilemap_editor.b_three_.b_collisionbox_
+						.getGlobalBounds()
+						.contains(mouse_pos_UI) ? C_SELECTED : C_ORIGINAL);
+					tilemap_editor.b_four_.b_sprite_.setColor(
+						tilemap_editor.b_four_.b_collisionbox_
+						.getGlobalBounds()
+						.contains(mouse_pos_UI) ? C_SELECTED : C_ORIGINAL);
 				}
 			}
 			if (const auto* mouseScrolled = event->getIf<sf::Event::MouseWheelScrolled>()) {
@@ -322,12 +355,30 @@ int main()
 			float dt = delta_time.asSeconds();
 			elapsedTime += delta_time;
 
+			//elapsedSpawnTime += spawn_clock.restart();
+
+			//if (elapsedSpawnTime.asSeconds() >= 5.0) {
+			   // elapsedSpawnTime = sf::Time::Zero;
+			//}
 
 			elapsedResetTime += reset_clock.restart();
 			if (elapsedResetTime.asSeconds() >= color_reset_time && enemy_01.isAlive()) {
 				enemy_01.e_sprite_.setColor(sf::Color(255, 255, 255, 255));
 				elapsedResetTime = sf::Time::Zero;
 			}
+
+			/* Stop spawning for now
+			if (elapsedSpawnTime.asSeconds() >= spawn_cooldown) {
+				// Spawn an enemy
+				auto new_enemy = std::make_unique<Engine::Entity>("Assets/Enemy.png", window);
+				new_enemy->e_sprite_.setPosition({ 256, 256 });
+				new_enemy->e_sprite_.setScale({ 2.0, 2.0 });
+				new_enemy->e_sprite_.setTextureRect(base_slice);
+				new_enemy->e_sprite_.setOrigin({ player_obj.e_sprite_.getLocalBounds().size / 2.0f });
+				enemies.push_back(std::move(new_enemy));
+				elapsedSpawnTime = sf::Time::Zero;
+			}
+			*/
 
 			player_view.setCenter(player_obj.e_sprite_.getPosition());
 			window.setView(player_view);
@@ -337,22 +388,35 @@ int main()
 			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W) && elapsedTime.asSeconds() >= 0.25f) {
 				Engine::PlayerAnimation(window, animations, player_obj, Engine::Entity::EntityDirection::Up);
 				elapsedTime = sf::Time::Zero;
-			} else
-			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) && elapsedTime.asSeconds() >= 0.25f) {
-				Engine::PlayerAnimation(window, animations, player_obj, Engine::Entity::EntityDirection::Left);
-				elapsedTime = sf::Time::Zero;
 			}
+			else
+				if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) && elapsedTime.asSeconds() >= 0.25f) {
+					Engine::PlayerAnimation(window, animations, player_obj, Engine::Entity::EntityDirection::Left);
+					elapsedTime = sf::Time::Zero;
+				}
 			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S) && elapsedTime.asSeconds() >= 0.25f) {
 				Engine::PlayerAnimation(window, animations, player_obj, Engine::Entity::EntityDirection::Down);
 				elapsedTime = sf::Time::Zero;
-			} else
-			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) && elapsedTime.asSeconds() >= 0.25f) {
-				Engine::PlayerAnimation(window, animations, player_obj, Engine::Entity::EntityDirection::Right);
-				elapsedTime = sf::Time::Zero;
 			}
+			else
+				if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) && elapsedTime.asSeconds() >= 0.25f) {
+					Engine::PlayerAnimation(window, animations, player_obj, Engine::Entity::EntityDirection::Right);
+					elapsedTime = sf::Time::Zero;
+				}
 
 			// Draw enemies first then player
 			window.draw(enemy_01.e_sprite_);
+
+			// Abstract this
+			// -------------------------------------------------------------------
+			// Erase all dead enemies
+			//auto enemy_status = [](auto const& e) {return (!e->isAlive()); };
+			//std::erase_if(enemies, enemy_status);
+
+			//for (const auto& enemy : enemies) {
+				//window.draw(enemy->e_sprite_);
+			//}
+			// -------------------------------------------------------------------
 
 			window.draw(player_obj.e_sprite_);
 			window.display();
@@ -360,12 +424,15 @@ int main()
 		}
 		if (develop_state) {
 			if (tilemap_editor.getStatus() != Engine::BrushStatus::None && sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
+
+				// Drawing Logic
+				// ------------------------------------------------------------
 				int row = mouse_pos.y / TILE_SIZE;
 				int col = mouse_pos.x / TILE_SIZE;
 				// Prevents accidental drawing while selecting a brush
-				if (row > ROWS || row < 0 || col > COLS || col < 0) {
+				if (row >= ROWS || row <= 0 || col >= COLS || col <= 0) {
 					continue;
-			    }
+				}
 				switch (tilemap_editor.current_status_) {
 				case Engine::BrushStatus::Texture_one:
 					map_arr[row][col] = 0;
@@ -380,6 +447,10 @@ int main()
 					map_arr[row][col] = 0;
 					break;
 				}
+				// ------------------------------------------------------------
+
+
+
 			}
 			window.clear();
 			window.setView(editor_view);
@@ -391,4 +462,6 @@ int main()
 			continue;
 		}
 	}
+	// Program exits here
+
 }

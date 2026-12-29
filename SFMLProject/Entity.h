@@ -18,7 +18,7 @@ float ENTITY_SPEED_ = 5.0f;
 	// 1-arg constructor
 	Entity(const char* file_path, sf::RenderWindow &window);
 	// Destructor
-	~Entity();
+	~Entity() = default;
 
 	void EntityMovement(EntityDirection dir);
 	void EntityAttack(float dmg, Entity &receiver);

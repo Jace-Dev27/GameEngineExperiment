@@ -143,6 +143,7 @@
     <ClCompile Include="Button.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Entity.cpp" />
+    <ClCompile Include="Serializer.cpp" />
     <ClCompile Include="TextureLoader.cpp" />
     <ClCompile Include="TileManager.cpp" />
     <ClCompile Include="TileMapEditorUI.cpp" />
@@ -152,6 +153,7 @@
     <ClInclude Include="Button.h" />
     <ClInclude Include="Constants.hpp" />
     <ClInclude Include="Entity.h" />
+    <ClInclude Include="Serializer.h" />
     <ClInclude Include="TextureLoader.h" />
     <ClInclude Include="TileManager.h" />
     <ClInclude Include="TileMapEditorUI.h" />

@@ -12,9 +12,6 @@ namespace Engine {
 		EntityInit(window);
 	}
 
-	Entity::~Entity() {
-		std::cout << "Player Destroyed!" << std::endl;
-	}
 
 	void Entity::EntityInit(sf::RenderWindow& window) {
 		e_sprite_.setOrigin({ e_sprite_.getLocalBounds().size / 2.0f});

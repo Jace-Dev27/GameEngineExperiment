@@ -1,0 +1,28 @@
+{
+  "player": {
+    "health": 100,
+    "pos_x": 205.0,
+    "pos_y": 30.0
+  }
+}
+
+
+{
+  "player": {
+    "health": 100,
+    "pos_x": 205.0,
+    "pos_y": 30.0
+  },
+  "enemy": {
+    "one": {
+      "e_health": 100,
+      "e_pos_x": 0,
+      "e_pos_y": 0
+    },
+    "two": {
+      "e_health": 100,
+      "e_pos_x": 0,
+      "e_pos_y": 0
+    }
+  }
+}
