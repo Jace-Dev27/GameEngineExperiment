@@ -1,1 +1,1 @@
-{"enemy":{"one":{"e_health":100,"e_pos_x":0,"e_pos_y":0},"two":{"e_health":100,"e_pos_x":0,"e_pos_y":0}},"player":{"health":100,"pos_x":255.0,"pos_y":40.0}}
+{"enemy":[{"e_health":0,"e_pos_x":128.0,"e_pos_y":0.0},{"e_health":0,"e_pos_x":256.0,"e_pos_y":128.0}],"player":{"pos_x":190.0,"pos_y":130.0}}

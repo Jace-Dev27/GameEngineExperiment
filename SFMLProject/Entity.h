@@ -31,9 +31,9 @@ private:
 	sf::Texture e_texture_;
 	unsigned int e_sizex_;
 	unsigned int e_sizey_;
-	float e_health;
 public:
 	sf::Sprite e_sprite_;
+	float e_health;
 };
 
 }

@@ -7,8 +7,8 @@ namespace Engine {
 		e_texture_(file_path),
 		e_sizex_(e_texture_.getSize().x),
 		e_sizey_(e_texture_.getSize().y),
-		e_health(100.0f),
-		e_sprite_(e_texture_) {
+		e_sprite_(e_texture_), 
+		e_health(100.0f) {
 		EntityInit(window);
 	}
 

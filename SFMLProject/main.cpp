@@ -129,7 +129,7 @@ int main()
 	enemies.push_back(std::move(new_enemy));
 
 	auto new_enemy2 = std::make_unique<Engine::Entity>("Assets/Enemy.png", window);
-	new_enemy2->e_sprite_.setPosition({ 256, 256 });
+	new_enemy2->e_sprite_.setPosition({ 256, 128 });
 	new_enemy2->e_sprite_.setScale({ 2.0, 2.0 });
 	new_enemy2->e_sprite_.setTextureRect(base_slice);
 	new_enemy2->e_sprite_.setOrigin({ player_obj.e_sprite_.getLocalBounds().size / 2.0f });
@@ -203,7 +203,7 @@ int main()
 				}
 				// CTRL + L to load
 				if (keyPressed->code == sf::Keyboard::Key::L && keyPressed->control) {
-					serializer.LoadData(player_obj);
+					serializer.LoadData(enemies, player_obj);
 				}
 			}
 			if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
@@ -361,11 +361,11 @@ int main()
 			   // elapsedSpawnTime = sf::Time::Zero;
 			//}
 
-			elapsedResetTime += reset_clock.restart();
-			if (elapsedResetTime.asSeconds() >= color_reset_time && enemy_01.isAlive()) {
-				enemy_01.e_sprite_.setColor(sf::Color(255, 255, 255, 255));
-				elapsedResetTime = sf::Time::Zero;
-			}
+			//elapsedResetTime += reset_clock.restart();
+			//if (elapsedResetTime.asSeconds() >= color_reset_time && enemy_01.isAlive()) {
+				//enemy_01.e_sprite_.setColor(sf::Color(255, 255, 255, 255));
+				//elapsedResetTime = sf::Time::Zero;
+			//}
 
 			/* Stop spawning for now
 			if (elapsedSpawnTime.asSeconds() >= spawn_cooldown) {
@@ -405,7 +405,7 @@ int main()
 				}
 
 			// Draw enemies first then player
-			window.draw(enemy_01.e_sprite_);
+			//window.draw(enemy_01.e_sprite_);
 
 			// Abstract this
 			// -------------------------------------------------------------------
@@ -413,9 +413,9 @@ int main()
 			//auto enemy_status = [](auto const& e) {return (!e->isAlive()); };
 			//std::erase_if(enemies, enemy_status);
 
-			//for (const auto& enemy : enemies) {
-				//window.draw(enemy->e_sprite_);
-			//}
+			for (const auto& enemy : enemies) {
+				window.draw(enemy->e_sprite_);
+			}
 			// -------------------------------------------------------------------
 
 			window.draw(player_obj.e_sprite_);
